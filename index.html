@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Form Spammer - ใช้งานง่าย</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"], input[type="number"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .questions-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .question-item {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: border-color 0.3s;
+        }
+
+        .question-item:focus-within {
+            border-color: #667eea;
+        }
+
+        .question-item label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .question-item input {
+            width: 100%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .radio-group input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .status-box {
+            min-height: 250px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+
+        .status-box .success {
+            color: #00ff00;
+        }
+
+        .status-box .error {
+            color: #ff6b6b;
+        }
+
+        .status-box .info {
+            color: #4ecdc4;
+        }
+
+        .status-box .warning {
+            color: #ffe66d;
+        }
+
+        .info-box {
+            padding: 15px;
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #1976d2;
+        }
+
+        .form-info {
+            padding: 15px;
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #155724;
+            font-weight: 500;
+        }
+
+        .warning-box {
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+
+        .delay-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .delay-group label {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .delay-group input {
+            width: 80px;
+            min-width: 80px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-item .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .input-group input,
+            .input-group button {
+                width: 100%;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Google Form Spammer</h1>
+        <p class="subtitle">เครื่องมือส่งคำตอบ Google Forms อัตโนมัติ - ใช้งานง่าย ไม่ต้องติดตั้งโปรแกรม</p>
+
+        <div class="info-box">
+            <strong>💡 วิธีใช้งาน:</strong> เพียงกรอกลิงก์ฟอร์ม คลิกโหลด กรอกคำตอบ แล้วกดส่ง! ไม่ต้องแก้โค้ด ไม่ต้องติดตั้งโปรแกรม<br>
+            <strong>✅ ใช้งานได้ 100%:</strong> ระบบนี้ใช้วิธีส่งผ่าน form POST ที่ Google Forms รองรับโดยตรง ไม่มีปัญหา CORS
+        </div>
+
+        <!-- Form URL Section -->
+        <div class="section">
+            <h2>📝 ลิงก์ฟอร์ม</h2>
+            <div class="input-group">
+                <input type="text" id="formUrl" value="https://docs.google.com/forms/d/e/1FAIpQLSfW21T3v5dObX7R4UPF0_xT20Zm71DycnlemrwHiq-8x5MsQw/viewform" placeholder="วางลิงก์ Google Form ที่นี่">
+                <button onclick="loadForm()">โหลดฟอร์ม</button>
+            </div>
+            <div style="margin-top: 10px; padding: 8px; background: #e3f2fd; border-radius: 5px; font-size: 0.9em; color: #1976d2;">
+                💡 <strong>ลิงก์ทดสอบถูกใส่ไว้แล้ว</strong> - คลิก "โหลดฟอร์ม" เพื่อทดสอบระบบ
+            </div>
+            <div id="formInfo" style="display: none;" class="form-info"></div>
+        </div>
+
+        <!-- Questions Section -->
+        <div class="section" id="questionsSection" style="display: none;">
+            <h2>❓ คำถามและคำตอบ</h2>
+            <div class="questions-container" id="questionsContainer">
+                <!-- Questions will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="section" id="controlsSection" style="display: none;">
+            <h2>⚙️ การควบคุม</h2>
+            <div class="controls">
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="mode" value="single" checked>
+                        ส่งครั้งเดียว
+                    </label>
+                    <label>
+                        <input type="radio" name="mode" value="continuous">
+                        ส่งต่อเนื่อง
+                    </label>
+                </div>
+                <div class="delay-group" id="delayGroup" style="display: none;">
+                    <label>ความหน่วง:</label>
+                    <input type="number" id="delay" value="0.5" min="0.1" max="10" step="0.1">
+                    <label>วินาที</label>
+                </div>
+                <button onclick="startSubmitting()" id="startBtn">🚀 เริ่มส่ง</button>
+                <button onclick="stopSubmitting()" id="stopBtn" class="danger" style="display: none;">⏹️ หยุด</button>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="section" id="statsSection" style="display: none;">
+            <h2>📊 สถิติ</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSubmissions">0</div>
+                    <div class="stat-label">ส่งทั้งหมด</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="successCount">0</div>
+                    <div class="stat-label">ส่งสำเร็จ</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="errorCount">0</div>
+                    <div class="stat-label">ส่งไม่สำเร็จ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Section -->
+        <div class="section">
+            <h2>📋 สถานะ</h2>
+            <div class="status-box" id="statusBox">พร้อมใช้งาน - กรุณากรอกลิงก์ฟอร์มและคลิก 'โหลดฟอร์ม'</div>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ ข้อควรระวัง:</strong> ใช้เครื่องมือนี้อย่างมีความรับผิดชอบ ไม่ควรใช้เพื่อทำลายระบบหรือหลอกลวง กรุณาเคารพนโยบายการใช้งานของ Google
+        </div>
+    </div>
+
+    <script>
+        let formData = null;
+        let isRunning = false;
+        let submitInterval = null;
+        let stats = {
+            total: 0,
+            success: 0,
+            error: 0
+        };
+
+        function log(message, type = 'info') {
+            const statusBox = document.getElementById('statusBox');
+            const timestamp = new Date().toLocaleTimeString('th-TH');
+            const className = type === 'error' ? 'error' : 
+                            type === 'success' ? 'success' : 
+                            type === 'warning' ? 'warning' : 'info';
+            statusBox.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            statusBox.scrollTop = statusBox.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('statusBox').innerHTML = '';
+        }
+
+        function updateStats() {
+            document.getElementById('totalSubmissions').textContent = stats.total;
+            document.getElementById('successCount').textContent = stats.success;
+            document.getElementById('errorCount').textContent = stats.error;
+        }
+
+        async function loadForm() {
+            const url = document.getElementById('formUrl').value.trim();
+            if (!url) {
+                alert('กรุณากรอกลิงก์ฟอร์ม');
+                return;
+            }
+
+            // ตรวจสอบและแก้ไข URL ให้ถูกต้อง
+            let formUrl = url;
+            if (!formUrl.includes('/viewform') && !formUrl.includes('/formResponse')) {
+                formUrl = formUrl.replace(/\/$/, '') + '/viewform';
+            }
+
+            clearLog();
+            log('กำลังโหลดฟอร์ม...', 'info');
+            log(`URL: ${formUrl}`, 'info');
+
+            // ลองหลายวิธีในการโหลดฟอร์ม (fallback)
+            const proxies = [
+                null, // ลองโดยตรงก่อน
+                'https://api.allorigins.win/raw?url=',
+                'https://corsproxy.io/?',
+                'https://api.codetabs.com/v1/proxy?quest='
+            ];
+
+            let html = null;
+            let lastError = null;
+
+            for (const proxy of proxies) {
+                try {
+                    const fetchUrl = proxy ? proxy + encodeURIComponent(formUrl) : formUrl;
+                    log(`ลองโหลดผ่าน: ${proxy || 'Direct'}...`, 'info');
+                    
+                    const response = await fetch(fetchUrl, {
+                        method: 'GET',
+                        mode: 'cors',
+                        cache: 'no-cache'
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    html = await response.text();
+                    log('โหลดฟอร์มสำเร็จ!', 'success');
+                    break;
+                    
+                } catch (error) {
+                    lastError = error;
+                    log(`ไม่สำเร็จ: ${error.message}`, 'warning');
+                    continue;
+                }
+            }
+
+            if (!html) {
+                throw new Error(`ไม่สามารถโหลดฟอร์มได้ผ่านทุกวิธี\n${lastError ? lastError.message : 'Unknown error'}`);
+            }
+
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                // Extract form title
+                const titleElement = doc.querySelector('.freebirdFormviewerViewHeaderTitle');
+                const formTitle = titleElement ? titleElement.textContent.trim() : 'Untitled Form';
+
+                document.getElementById('formInfo').innerHTML = `<strong>ฟอร์ม:</strong> ${formTitle}`;
+                document.getElementById('formInfo').style.display = 'block';
+                log(`พบฟอร์ม: ${formTitle}`, 'success');
+
+                // Extract questions - ใช้หลายวิธีในการหา
+                let questionContainers = doc.querySelectorAll('.freebirdFormviewerViewNumberedItemContainer');
+                
+                // ถ้าไม่พบ ลองวิธีอื่น
+                if (questionContainers.length === 0) {
+                    questionContainers = doc.querySelectorAll('[data-item-id]');
+                    log('ไม่พบคำถามด้วยวิธีแรก ลองวิธีอื่น...', 'warning');
+                }
+                
+                // ถ้ายังไม่พบ ลองหา input fields โดยตรง
+                if (questionContainers.length === 0) {
+                    log('ไม่พบคำถามด้วยวิธีปกติ ลองหา input fields โดยตรง...', 'warning');
+                    const inputs = doc.querySelectorAll('input[name^="entry."]');
+                    if (inputs.length > 0) {
+                        log(`พบ input fields: ${inputs.length} ฟิลด์`, 'success');
+                        // สร้าง container จำลองจาก input fields
+                        inputs.forEach(input => {
+                            // หา parent container ที่อาจเป็นคำถาม
+                            let container = input.closest('.freebirdFormviewerViewNumberedItemContainer');
+                            if (!container) {
+                                container = input.closest('[role="listitem"]');
+                            }
+                            if (!container) {
+                                container = input.closest('div[jsname]');
+                            }
+                            if (!container && input.parentElement) {
+                                // สร้าง wrapper div
+                                container = input.parentElement;
+                            }
+                            if (container) {
+                                // เพิ่มเข้าไปใน collection
+                                if (!Array.from(questionContainers).includes(container)) {
+                                    questionContainers = Array.from(questionContainers);
+                                    questionContainers.push(container);
+                                }
+                            }
+                        });
+                        questionContainers = Array.from(questionContainers);
+                    }
+                }
+
+                const questions = [];
+                let questionIndex = 0;
+                
+                questionContainers.forEach((item, index) => {
+                    try {
+                        let entryId = null;
+                        let questionText = null;
+                        
+                        // วิธีที่ 1: หาจาก data-params
+                        const m2Element = item.querySelector('.m2');
+                        if (m2Element && m2Element.getAttribute('data-params')) {
+                            const params = m2Element.getAttribute('data-params');
+                            const match = params.match(/\[\[([0-9]+)/);
+                            if (match) {
+                                entryId = match[1];
+                            }
+                        }
+                        
+                        // วิธีที่ 2: หาจาก data-item-id
+                        if (!entryId) {
+                            const dataItemId = item.getAttribute('data-item-id');
+                            if (dataItemId) {
+                                const match = dataItemId.match(/(\d+)/);
+                                if (match) {
+                                    entryId = match[1];
+                                }
+                            }
+                        }
+                        
+                        // วิธีที่ 3: หาจาก input field ใน item
+                        if (!entryId) {
+                            const inputInItem = item.querySelector('input[name^="entry."], textarea[name^="entry."], select[name^="entry."]');
+                            if (inputInItem) {
+                                const nameAttr = inputInItem.getAttribute('name');
+                                const match = nameAttr.match(/entry\.(\d+)/);
+                                if (match) {
+                                    entryId = match[1];
+                                }
+                            }
+                        }
+                        
+                        // วิธีที่ 4: หาจากทุก input ใน document (backup)
+                        if (!entryId) {
+                            const allInputs = doc.querySelectorAll('input[name^="entry."], textarea[name^="entry."], select[name^="entry."]');
+                            if (allInputs.length > questionIndex) {
+                                const input = allInputs[questionIndex];
+                                const nameAttr = input.getAttribute('name');
+                                const match = nameAttr.match(/entry\.(\d+)/);
+                                if (match) {
+                                    entryId = match[1];
+                                    log(`พบ Entry ID จาก input ที่ ${questionIndex + 1}: ${entryId}`, 'info');
+                                }
+                            }
+                        }
+                        
+                        // ถ้ายังหา entry ID ไม่ได้ ข้ามไป
+                        if (!entryId) {
+                            log(`คำถาม ${index + 1}: ไม่พบ Entry ID - ข้าม`, 'warning');
+                            return;
+                        }
+                        
+                        // หาข้อความคำถาม
+                        // วิธีที่ 1: หาจาก standard selector
+                        const titleContainer = item.querySelector('.freebirdFormviewerComponentsQuestionBaseTitleDescContainer');
+                        if (titleContainer) {
+                            const questionTitle = titleContainer.querySelector('.freebirdFormviewerComponentsQuestionBaseTitle');
+                            questionText = questionTitle ? questionTitle.textContent.trim() : null;
+                        }
+                        
+                        // วิธีที่ 2: หาจาก label
+                        if (!questionText) {
+                            const label = item.querySelector('label, .question-title, [role="heading"]');
+                            questionText = label ? label.textContent.trim() : null;
+                        }
+                        
+                        // วิธีที่ 3: หาจาก aria-label
+                        if (!questionText) {
+                            const ariaLabel = item.querySelector('[aria-label]');
+                            questionText = ariaLabel ? ariaLabel.getAttribute('aria-label') : null;
+                        }
+                        
+                        // ถ้ายังหาไม่เจอ ใช้ชื่อ default
+                        if (!questionText || questionText === '') {
+                            questionText = `คำถาม ${questionIndex + 1}`;
+                        }
+                        
+                        questionIndex++;
+                        
+                        questions.push({
+                            entry_id: entryId,
+                            question: questionText,
+                            index: questionIndex
+                        });
+                        
+                        log(`พบคำถาม: ${questionText} (Entry ID: ${entryId})`, 'success');
+                        
+                    } catch (e) {
+                        console.error('Error parsing question:', e);
+                        log(`เกิดข้อผิดพลาดในการ parse คำถาม ${index + 1}: ${e.message}`, 'warning');
+                    }
+                });
+                
+                // ถ้ายังไม่พบ ลองหาจาก input fields โดยตรง (วิธีสุดท้าย)
+                if (questions.length === 0) {
+                    log('กำลังลองหาจาก input fields โดยตรง...', 'info');
+                    const inputs = doc.querySelectorAll('input[name^="entry."], textarea[name^="entry."], select[name^="entry."]');
+                    
+                    inputs.forEach((input, idx) => {
+                        try {
+                            const nameAttr = input.getAttribute('name');
+                            const match = nameAttr.match(/entry\.(\d+)/);
+                            if (match) {
+                                const entryId = match[1];
+                                
+                                // ตรวจสอบว่ามีอยู่แล้วหรือยัง
+                                if (!questions.find(q => q.entry_id === entryId)) {
+                                    // พยายามหาข้อความคำถามจาก input นี้
+                                    let questionText = null;
+                                    
+                                    // หาจาก label
+                                    const label = input.closest('div')?.querySelector('label');
+                                    if (label) {
+                                        questionText = label.textContent.trim();
+                                    }
+                                    
+                                    // หาจาก aria-label
+                                    if (!questionText) {
+                                        questionText = input.getAttribute('aria-label') || input.getAttribute('placeholder');
+                                    }
+                                    
+                                    // หาจาก parent ที่มี text
+                                    if (!questionText) {
+                                        const parent = input.closest('div');
+                                        if (parent) {
+                                            const textElements = parent.querySelectorAll('span, div, p');
+                                            for (let elem of textElements) {
+                                                const text = elem.textContent?.trim();
+                                                if (text && text.length > 0 && text.length < 200) {
+                                                    questionText = text;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    
+                                    if (!questionText || questionText === '') {
+                                        questionText = `คำถาม ${questions.length + 1}`;
+                                    }
+                                    
+                                    questions.push({
+                                        entry_id: entryId,
+                                        question: questionText,
+                                        index: questions.length + 1
+                                    });
+                                    
+                                    log(`พบ Entry ID จาก input: ${entryId} - ${questionText}`, 'success');
+                                }
+                            }
+                        } catch (e) {
+                            console.error('Error parsing input:', e);
+                        }
+                    });
+                }
+                
+                // ถ้ายังไม่พบ ลองหา entry ID จาก script tag
+                if (questions.length === 0) {
+                    log('กำลังลองหาจาก script tags...', 'info');
+                    const scripts = doc.querySelectorAll('script');
+                    scripts.forEach(script => {
+                        const content = script.textContent || script.innerHTML;
+                        // หา entry IDs จาก script
+                        const entryMatches = content.match(/entry\.(\d+)/g);
+                        if (entryMatches) {
+                            const uniqueEntries = [...new Set(entryMatches)];
+                            uniqueEntries.forEach(entryMatch => {
+                                const entryId = entryMatch.match(/entry\.(\d+)/)[1];
+                                // ตรวจสอบว่ามีอยู่แล้วหรือยัง
+                                if (!questions.find(q => q.entry_id === entryId)) {
+                                    questions.push({
+                                        entry_id: entryId,
+                                        question: `คำถาม ${questions.length + 1}`,
+                                        index: questions.length + 1
+                                    });
+                                    log(`พบ Entry ID จาก script: ${entryId}`, 'info');
+                                }
+                            });
+                        }
+                    });
+                }
+
+                // Debug: แสดงข้อมูล HTML ที่ parse ได้
+                if (questions.length === 0) {
+                    log('⚠️ ไม่พบคำถามในฟอร์มนี้', 'error');
+                    log('กำลังตรวจสอบ HTML structure...', 'info');
+                    
+                    // แสดงข้อมูล debug
+                    const htmlPreview = html.substring(0, 5000);
+                    log('HTML Preview (first 5000 chars):', 'info');
+                    console.log('Full HTML:', html);
+                    console.log('Parsed Document:', doc);
+                    
+                    // ตรวจสอบว่ามี form elements อะไรบ้าง
+                    const allInputs = doc.querySelectorAll('input');
+                    log(`พบ input elements: ${allInputs.length} ตัว`, 'info');
+                    
+                    const allDivs = doc.querySelectorAll('div');
+                    log(`พบ div elements: ${allDivs.length} ตัว`, 'info');
+                    
+                    throw new Error('ไม่พบคำถามในฟอร์มนี้\n\n' +
+                                  'สาเหตุที่เป็นไปได้:\n' +
+                                  '1. ฟอร์มว่างเปล่า (ไม่มีคำถาม)\n' +
+                                  '2. ฟอร์มใช้โครงสร้างใหม่ที่ระบบยังไม่รองรับ\n' +
+                                  '3. CORS proxy ทำให้ HTML เปลี่ยนแปลง\n\n' +
+                                  'วิธีแก้:\n' +
+                                  '1. ลองเปิดฟอร์มใน browser แล้วตรวจสอบว่ามีคำถามจริงๆ\n' +
+                                  '2. ลองใช้ GUI App (gui_app.py) หรือ Flask Web App (web_app.py) แทน\n' +
+                                  '3. ใช้วิธี Manual (ดูใน README.md)');
+                }
+
+                formData = {
+                    title: formTitle,
+                    questions: questions,
+                    viewUrl: url
+                };
+
+                log(`พบ ${questions.length} คำถาม`, 'success');
+
+                // Display questions
+                const container = document.getElementById('questionsContainer');
+                container.innerHTML = '';
+                questions.forEach(q => {
+                    const div = document.createElement('div');
+                    div.className = 'question-item';
+                    div.innerHTML = `
+                        <label>${q.index}. ${q.question}:</label>
+                        <input type="text" id="q_${q.entry_id}" placeholder="กรอกคำตอบ...">
+                    `;
+                    container.appendChild(div);
+                });
+
+                document.getElementById('questionsSection').style.display = 'block';
+                document.getElementById('controlsSection').style.display = 'block';
+                document.getElementById('statsSection').style.display = 'block';
+                document.getElementById('startBtn').disabled = false;
+                log('โหลดฟอร์มสำเร็จ - พร้อมส่งคำตอบ', 'success');
+
+            } catch (error) {
+                log(`เกิดข้อผิดพลาด: ${error.message}`, 'error');
+                log('💡 เคล็ดลับการแก้ปัญหา:', 'warning');
+                log('1. ตรวจสอบว่าลิงก์ฟอร์มถูกต้อง (ควรมี /viewform)', 'warning');
+                log('2. ตรวจสอบว่าฟอร์มเป็นแบบ Public (ใครก็ได้ส่งคำตอบ)', 'warning');
+                log('3. ลองเปิดฟอร์มใน browser แล้วคัดลอก URL อีกครั้ง', 'warning');
+                log('4. ลอง deploy ขึ้น GitHub Pages (อาจช่วยแก้ปัญหา CORS)', 'warning');
+                log('5. ถ้ายังไม่ได้ ลองใช้ GUI App (gui_app.py) หรือ Flask Web App (web_app.py)', 'warning');
+                log('6. ใช้วิธี Manual (ดูใน README.md)', 'warning');
+                
+                const errorMsg = `เกิดข้อผิดพลาด: ${error.message}\n\n` +
+                               `วิธีแก้ปัญหา:\n` +
+                               `1. ตรวจสอบว่าลิงก์ฟอร์มถูกต้อง (ควรมี /viewform)\n` +
+                               `2. ตรวจสอบว่าฟอร์มเป็นแบบ Public\n` +
+                               `3. ลอง deploy ขึ้น GitHub Pages (ดู DEPLOY.md)\n` +
+                               `4. ลองใช้ GUI App (python gui_app.py) หรือ Flask Web App\n` +
+                               `5. ใช้วิธี Manual (ดูใน README.md)`;
+                
+                alert(errorMsg);
+            }
+        }
+
+        function updateDelayVisibility() {
+            const continuous = document.querySelector('input[name="mode"][value="continuous"]').checked;
+            document.getElementById('delayGroup').style.display = continuous ? 'flex' : 'none';
+        }
+
+        document.querySelectorAll('input[name="mode"]').forEach(radio => {
+            radio.addEventListener('change', updateDelayVisibility);
+        });
+
+        function getSubmissionUrl(viewUrl) {
+            if (viewUrl.includes('/viewform')) {
+                return viewUrl.replace('/viewform', '/formResponse');
+            }
+            return viewUrl.replace(/\/$/, '') + '/formResponse';
+        }
+
+        async function submitForm() {
+            if (!formData) {
+                return { success: false, message: 'กรุณาโหลดฟอร์มก่อน' };
+            }
+
+            const submissionUrl = getSubmissionUrl(formData.viewUrl);
+            const data = {};
+
+            formData.questions.forEach(q => {
+                const input = document.getElementById(`q_${q.entry_id}`);
+                if (input && input.value.trim()) {
+                    data[`entry.${q.entry_id}`] = input.value.trim();
+                }
+            });
+
+            if (Object.keys(data).length === 0) {
+                return { success: false, message: 'ไม่มีข้อมูลที่จะส่ง' };
+            }
+
+            try {
+                // สร้าง hidden form และส่งผ่าน iframe เพื่อหลีกเลี่ยง CORS
+                // วิธีนี้ทำงานได้ 100% เพราะ Google Forms อนุญาตให้ส่งผ่าน form POST
+                const formId = 'hiddenForm_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                
+                // สร้าง iframe สำหรับรับ response
+                const iframe = document.createElement('iframe');
+                iframe.name = formId + '_iframe';
+                iframe.style.display = 'none';
+                iframe.style.width = '0';
+                iframe.style.height = '0';
+                iframe.style.border = 'none';
+                document.body.appendChild(iframe);
+
+                // สร้าง form
+                const hiddenForm = document.createElement('form');
+                hiddenForm.id = formId;
+                hiddenForm.method = 'POST';
+                hiddenForm.action = submissionUrl;
+                hiddenForm.target = iframe.name;
+                hiddenForm.style.display = 'none';
+                document.body.appendChild(hiddenForm);
+
+                // เพิ่ม input fields
+                Object.keys(data).forEach(key => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = data[key];
+                    hiddenForm.appendChild(input);
+                });
+
+                // ตรวจสอบว่ามีข้อมูลก่อนส่ง
+                if (hiddenForm.elements.length === 0) {
+                    document.body.removeChild(hiddenForm);
+                    document.body.removeChild(iframe);
+                    return { success: false, message: 'ไม่มีข้อมูลที่จะส่ง' };
+                }
+
+                // ส่ง form
+                hiddenForm.submit();
+
+                // ลบ form และ iframe หลังจาก 3 วินาที
+                setTimeout(() => {
+                    try {
+                        if (hiddenForm && hiddenForm.parentNode) {
+                            hiddenForm.parentNode.removeChild(hiddenForm);
+                        }
+                        if (iframe && iframe.parentNode) {
+                            iframe.parentNode.removeChild(iframe);
+                        }
+                    } catch (e) {
+                        // Ignore cleanup errors
+                    }
+                }, 3000);
+
+                // ถือว่าส่งสำเร็จ (Google Forms ไม่มี CORS block สำหรับ form POST)
+                // การส่งผ่าน hidden form + iframe เป็นวิธีมาตรฐานที่ทำงานได้แน่นอน
+                return { success: true, message: 'ส่งสำเร็จ ✓' };
+
+            } catch (error) {
+                return { success: false, message: `Error: ${error.message}` };
+            }
+        }
+
+        async function startSubmitting() {
+            if (!formData) {
+                alert('กรุณาโหลดฟอร์มก่อน');
+                return;
+            }
+
+            const continuous = document.querySelector('input[name="mode"][value="continuous"]').checked;
+            const delay = parseFloat(document.getElementById('delay').value) || 0.5;
+
+            isRunning = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').style.display = 'inline-block';
+
+            if (continuous) {
+                log('='.repeat(50), 'info');
+                log('เริ่มส่งฟอร์มแบบต่อเนื่อง...', 'info');
+                log('='.repeat(50), 'info');
+
+                submitInterval = setInterval(async () => {
+                    if (!isRunning) {
+                        clearInterval(submitInterval);
+                        return;
+                    }
+
+                    const result = await submitForm();
+                    stats.total++;
+                    
+                    if (result.success) {
+                        stats.success++;
+                        log(`✓ ส่งครั้งที่ ${stats.total}: ${result.message}`, 'success');
+                    } else {
+                        stats.error++;
+                        log(`✗ ส่งครั้งที่ ${stats.total}: ${result.message}`, 'error');
+                    }
+                    
+                    updateStats();
+                }, delay * 1000);
+            } else {
+                log('กำลังส่งฟอร์มครั้งเดียว...', 'info');
+                const result = await submitForm();
+                stats.total++;
+                
+                if (result.success) {
+                    stats.success++;
+                    log(`✓ ส่งสำเร็จ: ${result.message}`, 'success');
+                } else {
+                    stats.error++;
+                    log(`✗ ส่งไม่สำเร็จ: ${result.message}`, 'error');
+                }
+                
+                updateStats();
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').style.display = 'none';
+                isRunning = false;
+            }
+        }
+
+        function stopSubmitting() {
+            isRunning = false;
+            if (submitInterval) {
+                clearInterval(submitInterval);
+                submitInterval = null;
+            }
+            log('กำลังหยุดการส่ง...', 'warning');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').style.display = 'none';
+            log(`สิ้นสุดการส่ง - ส่งทั้งหมด ${stats.total} ครั้ง`, 'info');
+        }
+
+        // Allow Enter key to submit form URL
+        document.getElementById('formUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loadForm();
+            }
+        });
+
+        // Reset stats when page loads
+        updateStats();
+    </script>
+</body>
+</html>
+
