@@ -465,11 +465,14 @@
             log(`URL: ${formUrl}`, 'info');
 
             // ลองหลายวิธีในการโหลดฟอร์ม (fallback)
+            // หมายเหตุ: ไม่ลองโดยตรงเพราะจะมี CORS error แน่นอน
             const proxies = [
-                null, // ลองโดยตรงก่อน
                 'https://api.allorigins.win/raw?url=',
+                'https://api.allorigins.win/get?url=',
                 'https://corsproxy.io/?',
-                'https://api.codetabs.com/v1/proxy?quest='
+                'https://cors-anywhere.herokuapp.com/',
+                'https://api.codetabs.com/v1/proxy?quest=',
+                'https://thingproxy.freeboard.io/fetch/'
             ];
 
             let html = null;
@@ -477,22 +480,55 @@
 
             for (const proxy of proxies) {
                 try {
-                    const fetchUrl = proxy ? proxy + encodeURIComponent(formUrl) : formUrl;
-                    log(`ลองโหลดผ่าน: ${proxy || 'Direct'}...`, 'info');
+                    let fetchUrl, response, htmlText;
                     
-                    const response = await fetch(fetchUrl, {
-                        method: 'GET',
-                        mode: 'cors',
-                        cache: 'no-cache'
-                    });
-                    
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
+                    // Handle different proxy formats
+                    if (proxy === 'https://api.allorigins.win/get?url=') {
+                        // AllOrigins returns JSON with content field
+                        fetchUrl = proxy + encodeURIComponent(formUrl);
+                        log(`ลองโหลดผ่าน: AllOrigins (JSON)...`, 'info');
+                        
+                        response = await fetch(fetchUrl, {
+                            method: 'GET',
+                            mode: 'cors',
+                            cache: 'no-cache'
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        
+                        const json = await response.json();
+                        htmlText = json.contents || json.content || '';
+                        
+                    } else {
+                        // Standard proxy
+                        fetchUrl = proxy + encodeURIComponent(formUrl);
+                        log(`ลองโหลดผ่าน: ${proxy.split('/')[2]}...`, 'info');
+                        
+                        response = await fetch(fetchUrl, {
+                            method: 'GET',
+                            mode: 'cors',
+                            cache: 'no-cache',
+                            headers: {
+                                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+                            }
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        
+                        htmlText = await response.text();
                     }
-
-                    html = await response.text();
-                    log('โหลดฟอร์มสำเร็จ!', 'success');
-                    break;
+                    
+                    if (htmlText && htmlText.length > 100) {
+                        html = htmlText;
+                        log('โหลดฟอร์มสำเร็จ!', 'success');
+                        break;
+                    } else {
+                        throw new Error('HTML content too short or empty');
+                    }
                     
                 } catch (error) {
                     lastError = error;
@@ -722,14 +758,78 @@
                     });
                 }
                 
-                // ถ้ายังไม่พบ ลองหา entry ID จาก script tag
+                // ถ้ายังไม่พบ ลองหา entry ID จาก window.WIZ_global_data (Google Forms data)
                 if (questions.length === 0) {
-                    log('กำลังลองหาจาก script tags...', 'info');
+                    log('กำลังลองหาจาก window.WIZ_global_data...', 'info');
+                    
+                    // Try to extract from HTML string directly
+                    try {
+                        // Look for WIZ_global_data pattern in HTML
+                        const wizDataMatch = html.match(/window\.WIZ_global_data\s*=\s*({[^}]+});/);
+                        if (wizDataMatch) {
+                            log('พบ window.WIZ_global_data ใน HTML', 'info');
+                            // Parse the data
+                            const wizDataStr = wizDataMatch[1];
+                            // Extract entry IDs from the data structure
+                            // Pattern: [ID, null, false, ...] where ID starts with entry number
+                            const entryMatches = html.match(/\[(\d{8,12}),\s*null,\s*(?:true|false)/g);
+                            if (entryMatches) {
+                                entryMatches.forEach((match, idx) => {
+                                    const entryIdMatch = match.match(/\[(\d{8,12})/);
+                                    if (entryIdMatch) {
+                                        const entryId = entryIdMatch[1];
+                                        // Check if it's a valid entry ID (usually starts with 45 or 46 for forms)
+                                        if (entryId.startsWith('45') || entryId.startsWith('46') || entryId.startsWith('47')) {
+                                            // Check if already exists
+                                            if (!questions.find(q => q.entry_id === entryId)) {
+                                                questions.push({
+                                                    entry_id: entryId,
+                                                    question: `คำถาม ${questions.length + 1}`,
+                                                    index: questions.length + 1
+                                                });
+                                                log(`พบ Entry ID จาก WIZ_global_data: ${entryId}`, 'success');
+                                            }
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                    } catch (e) {
+                        log(`เกิดข้อผิดพลาดในการ parse WIZ_global_data: ${e.message}`, 'warning');
+                    }
+                }
+                
+                // ถ้ายังไม่พบ ลองหา entry ID จาก script tag หรือ regex
+                if (questions.length === 0) {
+                    log('กำลังลองหาจาก script tags และ regex...', 'info');
+                    
+                    // Method 1: Look for entry.XXXX patterns in HTML
+                    const entryPattern = /entry\.(\d{8,12})/g;
+                    const entryMatches = [...new Set(html.match(entryPattern))];
+                    
+                    if (entryMatches && entryMatches.length > 0) {
+                        entryMatches.forEach((entryMatch) => {
+                            const entryId = entryMatch.match(/entry\.(\d+)/)[1];
+                            // Check if it's a valid entry ID
+                            if (entryId.startsWith('45') || entryId.startsWith('46') || entryId.startsWith('47')) {
+                                if (!questions.find(q => q.entry_id === entryId)) {
+                                    questions.push({
+                                        entry_id: entryId,
+                                        question: `คำถาม ${questions.length + 1}`,
+                                        index: questions.length + 1
+                                    });
+                                    log(`พบ Entry ID จาก regex: ${entryId}`, 'info');
+                                }
+                            }
+                        });
+                    }
+                    
+                    // Method 2: Look in script tags
                     const scripts = doc.querySelectorAll('script');
                     scripts.forEach(script => {
                         const content = script.textContent || script.innerHTML;
                         // หา entry IDs จาก script
-                        const entryMatches = content.match(/entry\.(\d+)/g);
+                        const entryMatches = content.match(/entry\.(\d{8,12})/g);
                         if (entryMatches) {
                             const uniqueEntries = [...new Set(entryMatches)];
                             uniqueEntries.forEach(entryMatch => {
@@ -748,23 +848,70 @@
                     });
                 }
 
+                // ถ้ายังไม่พบ - ลองใช้วิธีสุดท้าย: parse จาก title และหา entry ID จาก HTML
+                if (questions.length === 0) {
+                    log('⚠️ ไม่พบคำถามด้วยวิธีปกติ กำลังลองวิธีสุดท้าย...', 'warning');
+                    
+                    // ตรวจสอบว่ามี input fields ที่มี name="entry.XXX" หรือไม่
+                    const allInputs = doc.querySelectorAll('input[name^="entry."], textarea[name^="entry."], select[name^="entry."]');
+                    log(`พบ input/textarea/select fields: ${allInputs.length} ตัว`, 'info');
+                    
+                    // ลองหา entry IDs จาก HTML โดยตรง
+                    const entryIdPattern = /\b(45\d{6,10}|46\d{6,10}|47\d{6,10})\b/g;
+                    const potentialEntryIds = [...new Set(html.match(entryIdPattern) || [])];
+                    
+                    if (potentialEntryIds.length > 0) {
+                        log(`พบ Entry IDs ที่น่าจะถูกต้อง: ${potentialEntryIds.length} ตัว`, 'info');
+                        potentialEntryIds.forEach((entryId, idx) => {
+                            if (entryId.length >= 8 && entryId.length <= 12) {
+                                questions.push({
+                                    entry_id: entryId,
+                                    question: `คำถาม ${questions.length + 1}`,
+                                    index: questions.length + 1
+                                });
+                                log(`ใช้ Entry ID: ${entryId}`, 'info');
+                            }
+                        });
+                    }
+                    
+                    // ถ้ายังไม่มี ลองหาจาก input fields ที่มีอยู่
+                    if (questions.length === 0 && allInputs.length > 0) {
+                        log(`พยายาม extract Entry IDs จาก ${allInputs.length} input fields...`, 'info');
+                        allInputs.forEach((input, idx) => {
+                            const name = input.getAttribute('name');
+                            if (name && name.startsWith('entry.')) {
+                                const entryId = name.replace('entry.', '');
+                                if (!questions.find(q => q.entry_id === entryId)) {
+                                    questions.push({
+                                        entry_id: entryId,
+                                        question: `คำถาม ${questions.length + 1}`,
+                                        index: questions.length + 1
+                                    });
+                                    log(`พบ Entry ID จาก input: ${entryId}`, 'success');
+                                }
+                            }
+                        });
+                    }
+                }
+                
                 // Debug: แสดงข้อมูล HTML ที่ parse ได้
                 if (questions.length === 0) {
                     log('⚠️ ไม่พบคำถามในฟอร์มนี้', 'error');
                     log('กำลังตรวจสอบ HTML structure...', 'info');
                     
-                    // แสดงข้อมูล debug
-                    const htmlPreview = html.substring(0, 5000);
-                    log('HTML Preview (first 5000 chars):', 'info');
-                    console.log('Full HTML:', html);
-                    console.log('Parsed Document:', doc);
-                    
                     // ตรวจสอบว่ามี form elements อะไรบ้าง
                     const allInputs = doc.querySelectorAll('input');
                     log(`พบ input elements: ${allInputs.length} ตัว`, 'info');
                     
-                    const allDivs = doc.querySelectorAll('div');
-                    log(`พบ div elements: ${allDivs.length} ตัว`, 'info');
+                    const allTextareas = doc.querySelectorAll('textarea');
+                    log(`พบ textarea elements: ${allTextareas.length} ตัว`, 'info');
+                    
+                    const allSelects = doc.querySelectorAll('select');
+                    log(`พบ select elements: ${allSelects.length} ตัว`, 'info');
+                    
+                    console.log('Full HTML Length:', html.length);
+                    console.log('Parsed Document:', doc);
+                    console.log('All inputs:', allInputs);
                     
                     throw new Error('ไม่พบคำถามในฟอร์มนี้\n\n' +
                                   'สาเหตุที่เป็นไปได้:\n' +
@@ -773,8 +920,9 @@
                                   '3. CORS proxy ทำให้ HTML เปลี่ยนแปลง\n\n' +
                                   'วิธีแก้:\n' +
                                   '1. ลองเปิดฟอร์มใน browser แล้วตรวจสอบว่ามีคำถามจริงๆ\n' +
-                                  '2. ลองใช้ GUI App (gui_app.py) หรือ Flask Web App (web_app.py) แทน\n' +
-                                  '3. ใช้วิธี Manual (ดูใน README.md)');
+                                  '2. ลองใช้ GUI App (python gui_app.py) - ทำงานได้แน่นอน\n' +
+                                  '3. ลองใช้ Flask Web App (python web_app.py)\n' +
+                                  '4. ใช้วิธี Manual (ดูใน README.md)');
                 }
 
                 formData = {
@@ -809,9 +957,9 @@
                 log('💡 เคล็ดลับการแก้ปัญหา:', 'warning');
                 log('1. ตรวจสอบว่าลิงก์ฟอร์มถูกต้อง (ควรมี /viewform)', 'warning');
                 log('2. ตรวจสอบว่าฟอร์มเป็นแบบ Public (ใครก็ได้ส่งคำตอบ)', 'warning');
-                log('3. ลองเปิดฟอร์มใน browser แล้วคัดลอก URL อีกครั้ง', 'warning');
-                log('4. ลอง deploy ขึ้น GitHub Pages (อาจช่วยแก้ปัญหา CORS)', 'warning');
-                log('5. ถ้ายังไม่ได้ ลองใช้ GUI App (gui_app.py) หรือ Flask Web App (web_app.py)', 'warning');
+                log('3. ลองรีเฟรชหน้าเว็บแล้วลองใหม่', 'warning');
+                log('4. ลองใช้ GUI App (python gui_app.py) - ทำงานได้แน่นอน 100%', 'warning');
+                log('5. ลองใช้ Flask Web App (python web_app.py)', 'warning');
                 log('6. ใช้วิธี Manual (ดูใน README.md)', 'warning');
                 
                 const errorMsg = `เกิดข้อผิดพลาด: ${error.message}\n\n` +
